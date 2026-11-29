@@ -37,7 +37,10 @@ from qgis.core import (QgsApplication,
 if Qgis.versionInt() >= 31800:
     from qgis.core import QgsPointCloudLayer
 
-from processing.algs.gdal.GdalUtils import GdalUtils
+if Qgis.versionInt() < 40400:
+    from processing.algs.gdal.GdalUtils import GdalUtils
+else:
+    GdalUtils = None
 
 from .FileFormatConfiguration import COMPRESSED_FILE_EXTENSIONS
 
@@ -53,7 +56,11 @@ class AbstractQObjectMeta(pyqtWrapperType, ABCMeta):
 def get_gdal_version():
     global _gdal_version
     if _gdal_version is None:
-        _gdal_version = GdalUtils.version()  # e.g., 3040100 --> 3.4.1
+        if GdalUtils:
+            _gdal_version = GdalUtils.version()  # e.g., 3040100 --> 3.4.1
+        else:
+            from osgeo import gdal
+            _gdal_version = int(gdal.VersionInfo("VERSION_NUM"))
 
     return _gdal_version
 
