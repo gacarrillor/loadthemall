@@ -20,7 +20,7 @@ email                : gcarrillo@linuxmail.org
 """
 import os.path
 
-from qgis.core import QgsProject
+from qgis.core import QgsLayerTreeGroup, QgsProject
 
 
 class QGISLayerTree:
@@ -34,10 +34,17 @@ class QGISLayerTree:
         if createParentGroup:
             # Initialize root to match the base dir and build root group in ToC
             baseGroupName = os.path.split(baseDir)[1]
-            group = self.root.findGroup(baseGroupName)
+            group = self._find_child_group(self.root, baseGroupName)
             if not group:
                 group = self.root.insertGroup(0, baseGroupName)
             self.root = group
+
+    @staticmethod
+    def _find_child_group(parent, name):
+        for child in parent.children():
+            if isinstance(child, QgsLayerTreeGroup) and child.name() == name:
+                return child
+        return None
 
     def add_group(self, path):
         """
@@ -51,7 +58,7 @@ class QGISLayerTree:
             previousGroup = self.add_group(previousPath)
 
             lastDir = os.path.split(path)[1]  # Get the last dir in the path
-            group = previousGroup.findGroup(lastDir)
+            group = self._find_child_group(previousGroup, lastDir)
             if not group:
                 group = previousGroup.addGroup(lastDir)
             return group
